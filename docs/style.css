@@ -111,9 +111,9 @@ th { color: #768398; font-size: 11px; text-transform: uppercase; white-space: no
 @media (max-width: 950px) {
   .sidebar { width: 75px; padding: 17px 9px; }
   .brand { justify-content: center; padding: 3px 0 24px; }
-  .brand-copy, .nav-label, .nav-link span, .sidebar-bottom { display: none; }
+  .brand-copy, .nav-label, .nav-link .nav-text, .sidebar-bottom { display: none; }
   .nav-link { text-align: center; font-size: 0; }
-  .nav-link::first-letter { font-size: 17px; }
+  .nav-link .nav-icon { font-size: 17px; }
   .main { margin-left: 75px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
