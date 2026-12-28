@@ -1,0 +1,547 @@
+{% extends 'base.html' %}
+
+{% block title %}Router MikroTik{% endblock %}
+{% block heading %}Router MikroTik{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Kelola Router</h2>
+        <p>Tambahkan dan kelola perangkat MikroTik yang akan dimonitor oleh MikroWatch.</p>
+    </div>
+    <div class="status-system">
+        <span></span> Sistem Monitoring Aktif
+    </div>
+</div>
+
+{% if get_flashed_messages() %}
+{% for category, message in get_flashed_messages(with_categories=true) %}
+<div class="mw-alert {{ category }}">
+    <strong>{{ message }}</strong>
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="router-layout">
+
+    <section class="mw-card add-router-card">
+
+        <div class="card-title">
+            <div class="title-icon">＋</div>
+            <div>
+                <h3>Tambah Router</h3>
+                <p>Daftarkan perangkat MikroTik baru</p>
+            </div>
+        </div>
+
+        <form method="post" class="router-form">
+
+            <div class="form-group">
+                <label>Nama Router</label>
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Contoh: MikroTik Sidoarjo"
+                    required>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>IP / Host</label>
+                    <input
+                        type="text"
+                        name="host"
+                        placeholder="192.168.2.1"
+                        value="192.168.2.1"
+                        required>
+                </div>
+
+                <div class="form-group small-input">
+                    <label>Port</label>
+                    <input
+                        type="number"
+                        name="port"
+                        value="443"
+                        required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Username MikroTik</label>
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Username RouterOS"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Password MikroTik</label>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Password RouterOS"
+                    required>
+            </div>
+
+            <button class="btn-primary" type="submit">
+                💾 Simpan Router
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <section class="mw-card">
+
+        <div class="card-title router-list-title">
+            <div>
+                <h3>Router Terdaftar</h3>
+                <p>Daftar perangkat MikroTik dalam sistem</p>
+            </div>
+
+            <div class="router-count">
+                {{ routers|length }} Router
+            </div>
+        </div>
+
+        {% if routers %}
+
+        <div class="router-list">
+
+            {% for r in routers %}
+
+            <div class="router-item">
+
+                <div class="router-main">
+
+                    <div class="router-icon">
+                        📡
+                    </div>
+
+                    <div class="router-info">
+
+                        <h4>{{ r.name }}</h4>
+
+                        <p>
+                            {{ r.host }}:{{ r.port }}
+                        </p>
+
+                        <div class="router-meta">
+
+                            {% if r.status == 'online' %}
+                            <span class="status online">
+                                <i></i> Online
+                            </span>
+                            {% elif r.status == 'offline' %}
+                            <span class="status offline">
+                                <i></i> Offline
+                            </span>
+                            {% else %}
+                            <span class="status unknown">
+                                <i></i> Belum Dicek
+                            </span>
+                            {% endif %}
+
+                            {% if r.last_seen %}
+                            <span class="last-seen">
+                                Terakhir: {{ r.last_seen }}
+                            </span>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="router-actions">
+
+                    <form method="post"
+                          action="{{ url_for('main.test', i=r.id) }}">
+
+                        <button class="btn-test" type="submit">
+                            🔄 Test
+                        </button>
+
+                    </form>
+
+                    <form method="post"
+                          action="{{ url_for('main.delete', i=r.id) }}"
+                          onsubmit="return confirm('Yakin ingin menghapus router ini?')">
+
+                        <button class="btn-delete" type="submit">
+                            🗑 Hapus
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                📡
+            </div>
+
+            <h3>Belum Ada Router</h3>
+
+            <p>
+                Belum ada perangkat MikroTik yang terdaftar.
+                Gunakan form di sebelah kiri untuk menambahkan router.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<style>
+
+.page-intro {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+
+.page-intro h2 {
+    margin:0 0 6px;
+    font-size:27px;
+}
+
+.page-intro p {
+    margin:0;
+    color:#8a9bb5;
+}
+
+.status-system {
+    background:#ffffff;
+    padding:12px 18px;
+    border-radius:30px;
+    box-shadow:0 8px 25px rgba(15,35,70,.08);
+    color:#52657f;
+}
+
+.status-system span {
+    display:inline-block;
+    width:10px;
+    height:10px;
+    background:#22c55e;
+    border-radius:50%;
+    margin-right:8px;
+}
+
+.mw-alert {
+    padding:14px 18px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+.mw-alert.success {
+    background:#eaf9ef;
+    color:#16803c;
+}
+
+.mw-alert.danger {
+    background:#fff0f0;
+    color:#c62828;
+}
+
+.router-layout {
+    display:grid;
+    grid-template-columns:360px 1fr;
+    gap:22px;
+}
+
+.mw-card {
+    background:#fff;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 8px 30px rgba(24,47,82,.07);
+    border:1px solid #e9eef5;
+}
+
+.card-title {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    margin-bottom:25px;
+}
+
+.card-title h3 {
+    margin:0 0 4px;
+    font-size:20px;
+}
+
+.card-title p {
+    margin:0;
+    color:#93a3b8;
+    font-size:13px;
+}
+
+.title-icon {
+    width:42px;
+    height:42px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#e9f3ff;
+    color:#168bea;
+    border-radius:12px;
+    font-size:25px;
+}
+
+.router-form .form-group {
+    margin-bottom:17px;
+}
+
+.router-form label {
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:#52657f;
+    margin-bottom:7px;
+}
+
+.router-form input {
+    width:100%;
+    padding:12px 13px;
+    border:1px solid #dce4ee;
+    border-radius:10px;
+    outline:none;
+    font-size:14px;
+    background:#fbfcfe;
+}
+
+.router-form input:focus {
+    border-color:#2296e8;
+    box-shadow:0 0 0 3px rgba(34,150,232,.10);
+}
+
+.form-row {
+    display:grid;
+    grid-template-columns:1fr 90px;
+    gap:12px;
+}
+
+.btn-primary {
+    width:100%;
+    border:0;
+    background:#168bea;
+    color:#fff;
+    padding:13px;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.btn-primary:hover {
+    background:#087bd5;
+}
+
+.router-list-title {
+    justify-content:space-between;
+}
+
+.router-count {
+    background:#edf6ff;
+    color:#168bea;
+    padding:8px 13px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.router-list {
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.router-item {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:17px;
+    border:1px solid #edf1f6;
+    border-radius:14px;
+    transition:.2s;
+}
+
+.router-item:hover {
+    border-color:#cfe5fa;
+    box-shadow:0 5px 18px rgba(24,47,82,.06);
+}
+
+.router-main {
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.router-icon {
+    width:48px;
+    height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#edf6ff;
+    border-radius:13px;
+    font-size:22px;
+}
+
+.router-info h4 {
+    margin:0 0 4px;
+    font-size:16px;
+}
+
+.router-info p {
+    margin:0 0 8px;
+    color:#8494aa;
+    font-size:13px;
+}
+
+.router-meta {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.status {
+    font-size:11px;
+    padding:5px 9px;
+    border-radius:20px;
+    font-weight:600;
+}
+
+.status i {
+    display:inline-block;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    margin-right:4px;
+}
+
+.status.online {
+    background:#e9f9ef;
+    color:#16803c;
+}
+
+.status.online i {
+    background:#22c55e;
+}
+
+.status.offline {
+    background:#fff0f0;
+    color:#d32f2f;
+}
+
+.status.offline i {
+    background:#ef4444;
+}
+
+.status.unknown {
+    background:#f1f4f8;
+    color:#64748b;
+}
+
+.status.unknown i {
+    background:#94a3b8;
+}
+
+.last-seen {
+    color:#9aa8ba;
+    font-size:11px;
+}
+
+.router-actions {
+    display:flex;
+    gap:7px;
+}
+
+.router-actions form {
+    margin:0;
+}
+
+.btn-test,
+.btn-delete {
+    border:0;
+    padding:8px 11px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:600;
+}
+
+.btn-test {
+    background:#eaf4ff;
+    color:#147ed0;
+}
+
+.btn-delete {
+    background:#fff0f0;
+    color:#d32f2f;
+}
+
+.empty-state {
+    text-align:center;
+    padding:65px 30px;
+}
+
+.empty-icon {
+    font-size:48px;
+    margin-bottom:12px;
+}
+
+.empty-state h3 {
+    margin:0 0 8px;
+}
+
+.empty-state p {
+    color:#94a3b8;
+    max-width:430px;
+    margin:auto;
+    line-height:1.6;
+}
+
+@media(max-width:1000px) {
+    .router-layout {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:650px) {
+    .page-intro {
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .router-item {
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+}
+
+</style>
+
+{% endblock %}

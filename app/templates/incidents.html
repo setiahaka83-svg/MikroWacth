@@ -1,0 +1,448 @@
+{% extends 'base.html' %}
+
+{% block title %}Gangguan Jaringan{% endblock %}
+{% block heading %}Gangguan Jaringan{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+
+    <div>
+        <h2>Gangguan Jaringan</h2>
+        <p>Daftar gangguan yang terdeteksi pada sistem MikroWatch.</p>
+    </div>
+
+    <div class="status-system">
+        <span></span> Sistem Monitoring Aktif
+    </div>
+
+</div>
+
+
+<div class="incident-summary">
+
+    <div class="summary-card">
+        <div class="summary-icon orange">🚨</div>
+        <div>
+            <span>Total Gangguan</span>
+            <strong>{{ incidents|length }}</strong>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon red">!</div>
+        <div>
+            <span>Gangguan Aktif</span>
+            <strong>
+                {{ incidents|selectattr('status','equalto','open')|list|length }}
+            </strong>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-icon green">✓</div>
+        <div>
+            <span>Terselesaikan</span>
+            <strong>
+                {{ incidents|selectattr('status','equalto','resolved')|list|length }}
+            </strong>
+        </div>
+    </div>
+
+</div>
+
+
+<section class="incident-card">
+
+    <div class="incident-header">
+
+        <div>
+            <h3>Riwayat Gangguan</h3>
+            <p>Informasi gangguan jaringan berdasarkan hasil monitoring.</p>
+        </div>
+
+    </div>
+
+
+    {% if incidents %}
+
+    <div class="incident-list">
+
+        {% for i in incidents %}
+
+        <div class="incident-item">
+
+            <div class="incident-icon
+                {% if i.severity == 'critical' %}
+                    critical
+                {% elif i.severity == 'warning' %}
+                    warning
+                {% else %}
+                    info
+                {% endif %}
+            ">
+                {% if i.severity == 'critical' %}
+                    !
+                {% elif i.severity == 'warning' %}
+                    ⚠
+                {% else %}
+                    i
+                {% endif %}
+            </div>
+
+
+            <div class="incident-content">
+
+                <div class="incident-top">
+
+                    <div>
+
+                        <h4>{{ i.message }}</h4>
+
+                        <p>
+                            Router:
+                            <strong>{{ i.router_name }}</strong>
+                        </p>
+
+                    </div>
+
+
+                    {% if i.status == 'open' %}
+
+                    <span class="incident-status open">
+                        ● Aktif
+                    </span>
+
+                    {% else %}
+
+                    <span class="incident-status resolved">
+                        ✓ Selesai
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="incident-details">
+
+                    <span>
+                        Jenis: {{ i.type }}
+                    </span>
+
+                    <span>
+                        Tingkat: {{ i.severity }}
+                    </span>
+
+                    <span>
+                        Mulai: {{ i.started_at }}
+                    </span>
+
+                    {% if i.resolved_at %}
+
+                    <span>
+                        Selesai: {{ i.resolved_at }}
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                {% if i.status == 'open' %}
+
+                <form method="post"
+                      action="{{ url_for('main.resolve', i=i.id) }}">
+
+                    <button class="btn-resolve" type="submit">
+                        ✓ Tandai Selesai
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <div class="empty-icon">
+            🛡️
+        </div>
+
+        <h3>Tidak Ada Gangguan</h3>
+
+        <p>
+            Saat ini belum ada gangguan jaringan yang tercatat
+            pada sistem MikroWatch.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+<style>
+
+.page-intro {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+
+.page-intro h2 {
+    margin:0 0 6px;
+    font-size:27px;
+}
+
+.page-intro p {
+    margin:0;
+    color:#8a9bb5;
+}
+
+.status-system {
+    background:#fff;
+    padding:12px 18px;
+    border-radius:30px;
+    box-shadow:0 8px 25px rgba(15,35,70,.08);
+    color:#52657f;
+}
+
+.status-system span {
+    display:inline-block;
+    width:10px;
+    height:10px;
+    background:#22c55e;
+    border-radius:50%;
+    margin-right:8px;
+}
+
+.incident-summary {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-bottom:22px;
+}
+
+.summary-card {
+    background:#fff;
+    border:1px solid #e9eef5;
+    border-radius:16px;
+    padding:20px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    box-shadow:0 8px 25px rgba(24,47,82,.06);
+}
+
+.summary-icon {
+    width:48px;
+    height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:13px;
+    font-size:21px;
+    font-weight:bold;
+}
+
+.summary-icon.orange {
+    background:#fff2e8;
+    color:#f97316;
+}
+
+.summary-icon.red {
+    background:#fff0f0;
+    color:#dc2626;
+}
+
+.summary-icon.green {
+    background:#eaf9ef;
+    color:#16a34a;
+}
+
+.summary-card span {
+    color:#8797ac;
+    font-size:12px;
+}
+
+.summary-card strong {
+    display:block;
+    margin-top:5px;
+    font-size:26px;
+    color:#172033;
+}
+
+.incident-card {
+    background:#fff;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 8px 30px rgba(24,47,82,.07);
+    border:1px solid #e9eef5;
+}
+
+.incident-header {
+    margin-bottom:22px;
+}
+
+.incident-header h3 {
+    margin:0 0 5px;
+    font-size:20px;
+}
+
+.incident-header p {
+    margin:0;
+    color:#93a3b8;
+    font-size:13px;
+}
+
+.incident-list {
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.incident-item {
+    display:flex;
+    gap:15px;
+    padding:18px;
+    border:1px solid #edf1f5;
+    border-radius:14px;
+}
+
+.incident-icon {
+    min-width:43px;
+    width:43px;
+    height:43px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    font-weight:bold;
+}
+
+.incident-icon.critical {
+    background:#ffe8e8;
+    color:#dc2626;
+}
+
+.incident-icon.warning {
+    background:#fff3df;
+    color:#ea8a00;
+}
+
+.incident-icon.info {
+    background:#eaf4ff;
+    color:#168bea;
+}
+
+.incident-content {
+    width:100%;
+}
+
+.incident-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:15px;
+}
+
+.incident-top h4 {
+    margin:0 0 5px;
+    font-size:15px;
+}
+
+.incident-top p {
+    margin:0;
+    color:#8998ab;
+    font-size:12px;
+}
+
+.incident-status {
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:600;
+    white-space:nowrap;
+}
+
+.incident-status.open {
+    background:#fff0f0;
+    color:#dc2626;
+}
+
+.incident-status.resolved {
+    background:#eaf9ef;
+    color:#16803c;
+}
+
+.incident-details {
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    margin-top:14px;
+    color:#8797aa;
+    font-size:11px;
+}
+
+.btn-resolve {
+    margin-top:14px;
+    border:0;
+    background:#eaf9ef;
+    color:#16803c;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:11px;
+    font-weight:600;
+}
+
+.empty-state {
+    text-align:center;
+    padding:65px 30px;
+}
+
+.empty-icon {
+    font-size:48px;
+}
+
+.empty-state h3 {
+    margin:12px 0 8px;
+}
+
+.empty-state p {
+    color:#94a3b8;
+}
+
+@media(max-width:800px) {
+
+    .page-intro {
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .incident-summary {
+        grid-template-columns:1fr;
+    }
+
+    .incident-top {
+        flex-direction:column;
+    }
+
+}
+
+</style>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Simulasi MikroTik</h1>
+        <p>Simulasi kondisi jaringan MikroTik CCR1016 untuk pengujian MikroWatch.</p>
+    </div>
+</div>
+
+<div class="simulation-grid">
+
+    <div class="simulation-card normal">
+        <div class="simulation-icon">🟢</div>
+        <h2>Kondisi Normal</h2>
+        <p>
+            Mengembalikan MikroTik CCR1016 ke kondisi normal.
+            Router online dan seluruh interface aktif.
+        </p>
+
+        <form method="POST" action="{{ url_for('main.simulation_normal') }}">
+            <button type="submit" class="simulation-btn">
+                Jalankan Simulasi
+            </button>
+        </form>
+    </div>
+
+
+    <div class="simulation-card offline">
+        <div class="simulation-icon">🔴</div>
+        <h2>Router Offline</h2>
+        <p>
+            Mensimulasikan MikroTik CCR1016 tidak dapat dihubungi.
+        </p>
+
+        <form method="POST" action="{{ url_for('main.simulation_router_offline') }}">
+            <button type="submit" class="simulation-btn">
+                Jalankan Simulasi
+            </button>
+        </form>
+    </div>
+
+
+    <div class="simulation-card interface">
+        <div class="simulation-icon">🟠</div>
+        <h2>Interface Down</h2>
+        <p>
+            Mensimulasikan interface ether1 mengalami gangguan.
+        </p>
+
+        <form method="POST" action="{{ url_for('main.simulation_interface_down') }}">
+            <button type="submit" class="simulation-btn">
+                Jalankan Simulasi
+            </button>
+        </form>
+    </div>
+
+
+    <div class="simulation-card cpu">
+        <div class="simulation-icon">🔴</div>
+        <h2>CPU Tinggi</h2>
+        <p>
+            Mensimulasikan penggunaan CPU MikroTik mencapai 95%.
+        </p>
+
+        <form method="POST" action="{{ url_for('main.simulation_cpu_high') }}">
+            <button type="submit" class="simulation-btn">
+                Jalankan Simulasi
+            </button>
+        </form>
+    </div>
+
+    <div class="simulation-item">
+        <h3>Router Online</h3>
+        <p> 
+            Mensimulasikan router MikroTik kembali online setelah sebelumnya offline.
+        </p>
+
+        <form method="post" action="{{ url_for('main.simulation_router_online') }}">
+            <button type="submit">
+                Jalankan Simulasi
+            </button>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

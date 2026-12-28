@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+
+{% block title %}Interfaces MikroTik{% endblock %}
+{% block heading %}Interfaces{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Monitoring Interfaces</h2>
+        <p>Pantau status port dan interface pada router MikroTik.</p>
+    </div>
+
+    <div class="status-system">
+        <span></span> Monitoring Interface
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="sync-alert {{ category }}">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<section class="interface-card">
+
+    <div class="interface-header">
+
+        <div>
+            <h3>Daftar Interface</h3>
+            <p>Pilih router untuk melihat interface yang tersedia.</p>
+        </div>
+
+        <form method="get" class="router-select">
+
+            <select name="router_id">
+
+                {% for r in routers %}
+
+                <option value="{{ r.id }}"
+                    {% if selected == r.id %}selected{% endif %}>
+                    {{ r.name }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">
+                🔍 Tampilkan
+            </button>
+
+        </form>
+
+    </div>
+
+
+    {% if rows %}
+
+    <div class="interface-summary">
+
+        <div>
+            <span>Total Interface</span>
+            <strong>{{ rows|length }}</strong>
+        </div>
+
+        <div>
+            <span>Running</span>
+            <strong class="green">
+                {{ rows|selectattr('running','equalto',1)|list|length }}
+            </strong>
+        </div>
+
+        <div>
+            <span>Down</span>
+            <strong class="red">
+                {{ rows|selectattr('running','equalto',0)|list|length }}
+            </strong>
+        </div>
+
+    </div>
+
+
+    <div class="table-wrapper">
+
+        <table class="interface-table">
+
+            <thead>
+
+                <tr>
+                    <th>Interface</th>
+                    <th>Status</th>
+                    <th>RX</th>
+                    <th>TX</th>
+                    <th>MAC Address</th>
+                    <th>Update</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for row in rows %}
+
+                <tr>
+
+                    <td>
+                        <div class="interface-name">
+                            <div class="port-icon">🔌</div>
+
+                            <div>
+                                <strong>{{ row.interface_name }}</strong>
+                                {% if row.disabled %}
+                                <small>Disabled</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+
+                        {% if row.disabled %}
+
+                        <span class="interface-status disabled">
+                            ● Disabled
+                        </span>
+
+                        {% elif row.running %}
+
+                        <span class="interface-status running">
+                            ● Running
+                        </span>
+
+                        {% else %}
+
+                        <span class="interface-status down">
+                            ● Down
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ row.rx_bytes or 0 }} B
+                    </td>
+
+                    <td>
+                        {{ row.tx_bytes or 0 }} B
+                    </td>
+
+                    <td>
+                        <code>{{ row.mac_address or '-' }}</code>
+                    </td>
+
+                    <td>
+                        {{ row.updated_at or '-' }}
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <div class="empty-icon">🔌</div>
+
+        <h3>Belum Ada Data Interface</h3>
+
+        {% if routers %}
+
+        <p>
+            Pilih router kemudian tekan
+            <strong>Tampilkan</strong>
+            untuk melihat data interface.
+        </p>
+
+        {% else %}
+
+        <p>
+            Belum ada router yang terdaftar.
+            Tambahkan router terlebih dahulu melalui menu
+            <strong>Kelola Router</strong>.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+<style>
+
+.page-intro {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+
+.page-intro h2 {
+    margin:0 0 6px;
+    font-size:27px;
+}
+
+.page-intro p {
+    margin:0;
+    color:#8a9bb5;
+}
+
+.status-system {
+    background:#fff;
+    padding:12px 18px;
+    border-radius:30px;
+    box-shadow:0 8px 25px rgba(15,35,70,.08);
+    color:#52657f;
+}
+
+.status-system span {
+    display:inline-block;
+    width:10px;
+    height:10px;
+    background:#22c55e;
+    border-radius:50%;
+    margin-right:8px;
+}
+
+.interface-card {
+    background:#fff;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 8px 30px rgba(24,47,82,.07);
+    border:1px solid #e9eef5;
+}
+
+.sync-alert {
+    padding:13px 17px;
+    border-radius:10px;
+    margin-bottom:18px;
+}
+
+.sync-alert.success {
+    background:#eaf9ef;
+    color:#16803c;
+}
+
+.sync-alert.danger {
+    background:#fff0f0;
+    color:#c62828;
+}
+
+.interface-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+
+.interface-header h3 {
+    margin:0 0 5px;
+    font-size:20px;
+}
+
+.interface-header p {
+    margin:0;
+    color:#93a3b8;
+    font-size:13px;
+}
+
+.router-select {
+    display:flex;
+    gap:8px;
+}
+
+.router-select select {
+    min-width:220px;
+    padding:10px;
+    border:1px solid #dce4ee;
+    border-radius:9px;
+}
+
+.router-select button {
+    border:0;
+    background:#168bea;
+    color:#fff;
+    padding:10px 15px;
+    border-radius:9px;
+    cursor:pointer;
+}
+
+.interface-summary {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.interface-summary div {
+    background:#f8fafc;
+    padding:17px;
+    border-radius:12px;
+}
+
+.interface-summary span {
+    display:block;
+    color:#8494aa;
+    font-size:12px;
+}
+
+.interface-summary strong {
+    display:block;
+    margin-top:5px;
+    font-size:25px;
+}
+
+.green {
+    color:#16a34a;
+}
+
+.red {
+    color:#dc2626;
+}
+
+.table-wrapper {
+    overflow-x:auto;
+}
+
+.interface-table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+.interface-table th {
+    text-align:left;
+    background:#f7f9fc;
+    color:#64748b;
+    font-size:12px;
+    padding:14px;
+}
+
+.interface-table td {
+    padding:15px 14px;
+    border-bottom:1px solid #edf1f5;
+    color:#52657f;
+    font-size:13px;
+}
+
+.interface-name {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.port-icon {
+    width:36px;
+    height:36px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#edf6ff;
+    border-radius:9px;
+}
+
+.interface-name strong {
+    display:block;
+    color:#1e293b;
+}
+
+.interface-name small {
+    color:#ef4444;
+}
+
+.interface-status {
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:600;
+}
+
+.interface-status.running {
+    background:#e9f9ef;
+    color:#16803c;
+}
+
+.interface-status.down {
+    background:#fff0f0;
+    color:#d32f2f;
+}
+
+.interface-status.disabled {
+    background:#f1f4f8;
+    color:#64748b;
+}
+
+code {
+    background:#f4f7fa;
+    padding:5px 7px;
+    border-radius:6px;
+    font-size:11px;
+}
+
+.empty-state {
+    text-align:center;
+    padding:65px 30px;
+}
+
+.empty-icon {
+    font-size:48px;
+}
+
+.empty-state h3 {
+    margin:12px 0 8px;
+}
+
+.empty-state p {
+    color:#94a3b8;
+}
+
+@media(max-width:800px) {
+
+    .page-intro,
+    .interface-header {
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .interface-summary {
+        grid-template-columns:1fr;
+    }
+
+    .router-select {
+        width:100%;
+    }
+
+    .router-select select {
+        flex:1;
+    }
+
+}
+
+</style>
+
+{% endblock %}

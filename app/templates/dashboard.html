@@ -1,0 +1,755 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.dashboard-page{
+    padding:5px 0 30px;
+}
+
+.dashboard-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.dashboard-title h2{
+    font-size:38px;
+    margin:0 0 6px;
+    color:#0f172a;
+}
+
+.dashboard-title p{
+    margin:0;
+    color:#64748b;
+    font-size:16px;
+}
+
+.system-status{
+    background:#fff;
+    padding:12px 20px;
+    border-radius:30px;
+    box-shadow:0 5px 20px rgba(0,0,0,.06);
+    color:#475569;
+}
+
+.system-status span{
+    display:inline-block;
+    width:11px;
+    height:11px;
+    background:#22c55e;
+    border-radius:50%;
+    margin-right:8px;
+}
+
+.dashboard-alert{
+    padding:16px 20px;
+    background:#fff1f2;
+    border:1px solid #fecdd3;
+    color:#b91c1c;
+    border-radius:15px;
+    margin-bottom:22px;
+}
+
+.dashboard-cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:22px;
+}
+
+.dashboard-card{
+    background:#fff;
+    border-radius:20px;
+    padding:24px;
+    min-height:155px;
+    box-shadow:0 6px 25px rgba(15,23,42,.06);
+    position:relative;
+    overflow:hidden;
+}
+
+.dashboard-card:after{
+    content:"";
+    position:absolute;
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    right:-30px;
+    top:-35px;
+    opacity:.7;
+}
+
+.card-blue:after{background:#dbeafe}
+.card-green:after{background:#dcfce7}
+.card-red:after{background:#fee2e2}
+.card-orange:after{background:#ffedd5}
+
+.card-label{
+    color:#64748b;
+    font-size:14px;
+    font-weight:600;
+    text-transform:uppercase;
+}
+
+.card-number{
+    display:block;
+    font-size:38px;
+    font-weight:800;
+    margin-top:16px;
+    position:relative;
+    z-index:2;
+}
+
+.card-desc{
+    color:#94a3b8;
+    font-size:13px;
+    margin-top:5px;
+}
+
+.number-blue{color:#0f172a}
+.number-green{color:#16a34a}
+.number-red{color:#dc2626}
+.number-orange{color:#ea580c}
+
+.whatsapp-box{
+    background:linear-gradient(135deg,#ffffff,#f0fdf4);
+    border:1px solid #bbf7d0;
+    border-radius:20px;
+    padding:20px 24px;
+    margin-bottom:22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,.05);
+}
+
+.whatsapp-info{
+    display:flex;
+    align-items:center;
+    gap:16px;
+}
+
+.whatsapp-icon{
+    width:52px;
+    height:52px;
+    border-radius:15px;
+    background:#dcfce7;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:27px;
+}
+
+.whatsapp-info strong{
+    display:block;
+    font-size:18px;
+    color:#172033;
+    margin-bottom:5px;
+}
+
+.whatsapp-info p{
+    margin:0;
+    color:#64748b;
+    font-size:13px;
+}
+
+.whatsapp-btn{
+    background:#16a34a;
+    color:#fff;
+    border:0;
+    padding:13px 20px;
+    border-radius:11px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.whatsapp-btn:hover{
+    background:#15803d;
+    transform:translateY(-1px);
+}
+
+.dashboard-grid{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:20px;
+}
+
+.dashboard-panel{
+    background:#fff;
+    border-radius:20px;
+    box-shadow:0 6px 25px rgba(15,23,42,.06);
+    overflow:hidden;
+    margin-bottom:20px;
+}
+
+.panel-header{
+    padding:22px 25px;
+    border-bottom:1px solid #edf0f4;
+}
+
+.panel-header h3{
+    margin:0;
+    font-size:21px;
+    color:#0f172a;
+}
+
+.panel-header p{
+    margin:6px 0 0;
+    color:#94a3b8;
+    font-size:13px;
+}
+
+.panel-body{
+    padding:22px 25px;
+}
+
+.chart-container{
+    height:300px;
+}
+
+.empty-dashboard{
+    text-align:center;
+    padding:65px 20px;
+    color:#94a3b8;
+}
+
+.empty-icon{
+    font-size:42px;
+    margin-bottom:12px;
+}
+
+.router-summary{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.router-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px;
+    background:#f8fafc;
+    border-radius:12px;
+}
+
+.router-name{
+    font-weight:600;
+    color:#334155;
+}
+
+.router-ip{
+    color:#94a3b8;
+    font-size:12px;
+    margin-top:3px;
+}
+
+.status-dot{
+    width:10px;
+    height:10px;
+    display:inline-block;
+    border-radius:50%;
+    margin-right:6px;
+}
+
+.status-online{
+    background:#22c55e;
+}
+
+.status-offline{
+    background:#ef4444;
+}
+
+.status-unknown{
+    background:#94a3b8;
+}
+
+.status-text{
+    font-size:12px;
+    font-weight:700;
+}
+
+.online-text{
+    color:#16a34a;
+}
+
+.offline-text{
+    color:#dc2626;
+}
+
+.unknown-text{
+    color:#64748b;
+}
+
+.router-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.router-table th{
+    text-align:left;
+    color:#64748b;
+    font-size:12px;
+    text-transform:uppercase;
+    padding:13px 10px;
+    border-bottom:1px solid #e2e8f0;
+}
+
+.router-table td{
+    padding:14px 10px;
+    border-bottom:1px solid #f1f5f9;
+    color:#334155;
+}
+
+.router-table tr:last-child td{
+    border-bottom:0;
+}
+
+.table-status{
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.table-online{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.table-offline{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.table-unknown{
+    background:#e2e8f0;
+    color:#475569;
+}
+
+@media(max-width:1000px){
+    .dashboard-cards{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .dashboard-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:650px){
+    .dashboard-cards{
+        grid-template-columns:1fr;
+    }
+
+    .dashboard-title{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .dashboard-title h2{
+        font-size:30px;
+    }
+
+    .whatsapp-box{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .whatsapp-btn{
+        width:100%;
+    }
+}
+</style>
+
+<div class="dashboard-page">
+
+    <div class="dashboard-title">
+        <div>
+            <h2>Monitoring Jaringan</h2>
+            <p>Pantau kondisi router MikroTik secara real-time dari satu dashboard.</p>
+        </div>
+
+        <div class="system-status">
+            <span></span>
+            Sistem Monitoring Aktif
+        </div>
+    </div>
+
+    {% if db_error %}
+    <div class="dashboard-alert">
+        ⚠️ MySQL belum terhubung. Jalankan MySQL/XAMPP dan pastikan database
+        <strong>mikrowatch</strong> tersedia.
+    </div>
+    {% endif %}
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card card-blue">
+            <span class="card-label">Total Router</span>
+            <span class="card-number number-blue">
+                {{ stats.total }}
+            </span>
+            <div class="card-desc">
+                Router terdaftar di sistem
+            </div>
+        </div>
+
+        <div class="dashboard-card card-green">
+            <span class="card-label">Online</span>
+            <span class="card-number number-green">
+                {{ stats.online }}
+            </span>
+            <div class="card-desc">
+                Koneksi berjalan normal
+            </div>
+        </div>
+
+        <div class="dashboard-card card-red">
+            <span class="card-label">Offline</span>
+            <span class="card-number number-red">
+                {{ stats.offline }}
+            </span>
+            <div class="card-desc">
+                Perlu pemeriksaan
+            </div>
+        </div>
+
+        <div class="dashboard-card card-orange">
+            <span class="card-label">Gangguan Aktif</span>
+            <span class="card-number number-orange">
+                {{ stats.incidents }}
+            </span>
+            <div class="card-desc">
+                Insiden belum diselesaikan
+            </div>
+        </div>
+
+    </div>
+
+    <!-- WHATSAPP -->
+    <div class="whatsapp-box">
+
+        <div class="whatsapp-info">
+
+            <div class="whatsapp-icon">
+                💬
+            </div>
+
+            <div>
+                <strong>Notifikasi WhatsApp</strong>
+
+                <p>
+                    Kirim laporan kondisi jaringan MikroTik melalui WhatsApp.
+                </p>
+            </div>
+
+        </div>
+
+        <form method="post" action="/whatsapp/test">
+
+            <button type="submit" class="whatsapp-btn">
+                💬 Kirim Test WhatsApp
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="dashboard-grid">
+
+        <!-- GRAFIK CPU -->
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h3>Grafik CPU Router</h3>
+                <p>Riwayat penggunaan CPU dari data monitoring</p>
+            </div>
+
+            <div class="panel-body">
+
+                {% if metrics %}
+
+                <div class="chart-container">
+                    <canvas id="cpuChart"></canvas>
+                </div>
+
+                <script>
+                    const cpuCanvas =
+                        document.getElementById('cpuChart');
+
+                    new Chart(cpuCanvas, {
+                        type: 'line',
+
+                        data: {
+                            labels: {{ metrics
+                                | map(attribute='collected_at')
+                                | map('string')
+                                | list
+                                | tojson
+                            }},
+
+                            datasets: [{
+                                label: 'CPU %',
+
+                                data: {{ metrics
+                                    | map(attribute='cpu_load')
+                                    | list
+                                    | tojson
+                                }},
+
+                                tension: 0.35,
+                                fill: true
+                            }]
+                        },
+
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100
+                                }
+                            },
+
+                            plugins: {
+                                legend: {
+                                    display: true
+                                }
+                            }
+                        }
+                    });
+                </script>
+
+                {% else %}
+
+                <div class="empty-dashboard">
+
+                    <div class="empty-icon">
+                        📈
+                    </div>
+
+                    <strong>Belum ada data CPU</strong>
+
+                    <p>
+                        Tambahkan router lalu tekan
+                        <strong>Test</strong> pada menu Router.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- RINGKASAN STATUS -->
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <h3>Ringkasan Status</h3>
+
+                <p>
+                    Kondisi router saat ini
+                </p>
+
+            </div>
+
+            <div class="panel-body">
+
+                {% if routers %}
+
+                <div class="router-summary">
+
+                    {% for r in routers %}
+
+                    <div class="router-item">
+
+                        <div>
+
+                            <div class="router-name">
+                                {{ r.name }}
+                            </div>
+
+                            <div class="router-ip">
+                                {{ r.host }}:{{ r.port }}
+                            </div>
+
+                        </div>
+
+                        <div>
+
+                            {% if r.status == 'online' %}
+
+                            <span class="status-dot status-online"></span>
+                            <span class="status-text online-text">
+                                ONLINE
+                            </span>
+
+                            {% elif r.status == 'offline' %}
+
+                            <span class="status-dot status-offline"></span>
+                            <span class="status-text offline-text">
+                                OFFLINE
+                            </span>
+
+                            {% else %}
+
+                            <span class="status-dot status-unknown"></span>
+                            <span class="status-text unknown-text">
+                                UNKNOWN
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-dashboard">
+
+                    <div class="empty-icon">
+                        📡
+                    </div>
+
+                    <strong>Belum ada router</strong>
+
+                    <p>
+                        Tambahkan router dari menu
+                        <strong>Router</strong>.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- STATUS ROUTER -->
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <h3>Status Router</h3>
+
+            <p>
+                Daftar router yang terdaftar pada MikroWatch
+            </p>
+
+        </div>
+
+        <div class="panel-body">
+
+            {% if routers %}
+
+            <table class="router-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Nama Router</th>
+                        <th>IP / Host</th>
+                        <th>Status</th>
+                        <th>Last Seen</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for r in routers %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ r.name }}</strong>
+                        </td>
+
+                        <td>
+                            {{ r.host }}:{{ r.port }}
+                        </td>
+
+                        <td>
+
+                            {% if r.status == 'online' %}
+
+                            <span class="table-status table-online">
+                                ONLINE
+                            </span>
+
+                            {% elif r.status == 'offline' %}
+
+                            <span class="table-status table-offline">
+                                OFFLINE
+                            </span>
+
+                            {% else %}
+
+                            <span class="table-status table-unknown">
+                                UNKNOWN
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ r.last_seen or '-' }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+            <div class="empty-dashboard">
+
+                <div class="empty-icon">
+                    🖥️
+                </div>
+
+                <strong>Belum ada router terdaftar</strong>
+
+                <p>
+                    Silakan masuk ke menu
+                    <strong>Router</strong>
+                    untuk menambahkan MikroTik.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
