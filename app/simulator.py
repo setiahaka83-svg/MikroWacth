@@ -5,22 +5,22 @@ from datetime import datetime
 DEMO_ROUTER_ID = 15
 
 
-def get_demo_router():
+def get_demo_router(router_id=DEMO_ROUTER_ID):
     return one(
         """
         SELECT *
         FROM routers
         WHERE id = %s
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
 
-def normal():
-    router = get_demo_router()
+def normal(router_id=DEMO_ROUTER_ID):
+    router = get_demo_router(router_id)
 
     if not router:
-        return False, "MikroTik CCR1016 tidak ditemukan."
+        return False, "Router tidak ditemukan."
 
     exec(
         """
@@ -30,7 +30,7 @@ def normal():
             last_error = NULL
         WHERE id = %s
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     exec(
@@ -40,7 +40,7 @@ def normal():
             disabled = 0
         WHERE router_id = %s
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     exec(
@@ -50,7 +50,7 @@ def normal():
         VALUES (%s, %s, %s, %s, %s, %s)
         """,
         (
-            DEMO_ROUTER_ID,
+            router_id,
             25,
             2147483648,
             1610612736,
@@ -67,17 +67,17 @@ def normal():
         WHERE router_id = %s
           AND status = 'open'
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
-    return True, "MikroTik CCR1016 kembali ke kondisi normal."
+    return True, f"Router {router['name']} kembali ke kondisi normal."
 
 
-def router_offline():
-    router = get_demo_router()
+def router_offline(router_id=DEMO_ROUTER_ID):
+    router = get_demo_router(router_id)
 
     if not router:
-        return False, "MikroTik CCR1016 tidak ditemukan."
+        return False, "Router tidak ditemukan."
 
     exec(
         """
@@ -86,7 +86,7 @@ def router_offline():
             last_error = 'Simulasi: router tidak dapat dihubungi'
         WHERE id = %s
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     exec(
@@ -95,7 +95,7 @@ def router_offline():
         SET running = 0
         WHERE router_id = %s
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     incident = one(
@@ -107,7 +107,7 @@ def router_offline():
           AND status = 'open'
         LIMIT 1
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     if not incident:
@@ -118,20 +118,20 @@ def router_offline():
             VALUES (%s, %s, %s, %s, 'open')
             """,
             (
-                DEMO_ROUTER_ID,
+                router_id,
                 "ROUTER_OFFLINE",
                 "critical",
-                "MikroTik CCR1016 tidak dapat dihubungi."
+                f"Router {router['name']} tidak dapat dihubungi."
             )
         )
 
-    return True, "Simulasi router offline berhasil."
+    return True, f"Simulasi router {router['name']} offline berhasil."
 
-def router_online():
-    router = get_demo_router()
+def router_online(router_id=DEMO_ROUTER_ID):
+    router = get_demo_router(router_id)
 
     if not router:
-        return False, "Router MikroTik CCR1016 tidak ditemukan."
+        return False, "Router tidak ditemukan."
 
     was_offline = router["status"] == "offline"
 
@@ -141,14 +141,14 @@ def router_online():
             last_seen = NOW(),
             last_error = NULL
         WHERE id = %s
-    """, (DEMO_ROUTER_ID,))
+    """, (router_id,))
 
     exec("""
         UPDATE interfaces
         SET running = 1,
             disabled = 0
         WHERE router_id = %s
-    """, (DEMO_ROUTER_ID,))
+    """, (router_id,))
 
     exec("""
         UPDATE incidents
@@ -157,7 +157,7 @@ def router_online():
         WHERE router_id = %s
           AND type = 'ROUTER_OFFLINE'
           AND status = 'open'
-    """, (DEMO_ROUTER_ID,))
+    """, (router_id,))
 
     if was_offline:
         exec("""
@@ -165,20 +165,20 @@ def router_online():
             (router_id, type, severity, message, status)
             VALUES (%s, %s, %s, %s, 'resolved')
         """, (
-            DEMO_ROUTER_ID,
+            router_id,
             "ROUTER_ONLINE",
             "info",
-            "MikroTik CCR1016 kembali online dan dapat dihubungi."
+            f"Router {router['name']} kembali online dan dapat dihubungi."
         ))
 
-    return True, "Router MikroTik CCR1016 kembali online."
+    return True, f"Router {router['name']} kembali online."
 
 
-def interface_down():
-    router = get_demo_router()
+def interface_down(router_id=DEMO_ROUTER_ID):
+    router = get_demo_router(router_id)
 
     if not router:
-        return False, "MikroTik CCR1016 tidak ditemukan."
+        return False, "Router tidak ditemukan."
 
     exec(
         """
@@ -187,7 +187,7 @@ def interface_down():
             last_seen = NOW()
         WHERE id = %s
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     exec(
@@ -197,7 +197,7 @@ def interface_down():
         WHERE router_id = %s
           AND interface_name = 'ether1'
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     incident = one(
@@ -209,7 +209,7 @@ def interface_down():
           AND status = 'open'
         LIMIT 1
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     if not incident:
@@ -220,21 +220,21 @@ def interface_down():
             VALUES (%s, %s, %s, %s, 'warning')
             """,
             (
-                DEMO_ROUTER_ID,
+                router_id,
                 "INTERFACE_DOWN",
                 "warning",
-                "Interface ether1 pada MikroTik CCR1016 mengalami gangguan."
+                f"Interface ether1 pada router {router['name']} mengalami gangguan."
             )
         )
 
-    return True, "Simulasi interface ether1 down berhasil."
+    return True, f"Simulasi interface ether1 pada {router['name']} down berhasil."
 
 
-def cpu_high():
-    router = get_demo_router()
+def cpu_high(router_id=DEMO_ROUTER_ID):
+    router = get_demo_router(router_id)
 
     if not router:
-        return False, "MikroTik CCR1016 tidak ditemukan."
+        return False, "Router tidak ditemukan."
 
     exec(
         """
@@ -244,7 +244,7 @@ def cpu_high():
             last_error = NULL
         WHERE id = %s
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     exec(
@@ -254,7 +254,7 @@ def cpu_high():
         VALUES (%s, %s, %s, %s, %s, %s)
         """,
         (
-            DEMO_ROUTER_ID,
+            router_id,
             95,
             2147483648,
             1610612736,
@@ -272,7 +272,7 @@ def cpu_high():
           AND status = 'open'
         LIMIT 1
         """,
-        (DEMO_ROUTER_ID,)
+        (router_id,)
     )
 
     if not incident:
@@ -283,11 +283,11 @@ def cpu_high():
             VALUES (%s, %s, %s, %s, 'critical')
             """,
             (
-                DEMO_ROUTER_ID,
+                router_id,
                 "CPU_HIGH",
                 "critical",
-                "CPU MikroTik CCR1016 mencapai 95%."
+                f"CPU router {router['name']} mencapai 95%."
             )
         )
 
-    return True, "Simulasi CPU tinggi berhasil."
+    return True, f"Simulasi CPU tinggi pada {router['name']} berhasil."
